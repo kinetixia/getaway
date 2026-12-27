@@ -1,3 +1,4 @@
+import { checkoutPoses } from './checkout.js'
 // People and cars from kimpact for TownView, with the poses the town needs: hands up, on the phone, cowering.
 //   import { Look, PersonView } from './kimpact/three.js'
 //   import * as kimpact from './kimpact/index.js'
@@ -6,6 +7,7 @@
 const mul = (a, b) => ({ w: a.w * b.w - a.x * b.x - a.y * b.y - a.z * b.z, x: a.w * b.x + a.x * b.w + a.y * b.z - a.z * b.y, y: a.w * b.y - a.x * b.z + a.y * b.w + a.z * b.x, z: a.w * b.z + a.x * b.y - a.y * b.x + a.z * b.w }), about = (x, z = 0) => mul({ x: 0, y: 0, z: Math.sin(z / 2), w: Math.cos(z / 2) }, { x: Math.sin(x / 2), y: 0, z: 0, w: Math.cos(x / 2) })
 // Angles: arms forward and up are positive, bending forward is negative.
 const poses = {
+  ...checkoutPoses,
   freeze: { LeftUpperArm: [2.5, -0.35], RightUpperArm: [2.5, 0.35], LeftLowerArm: [0.75], RightLowerArm: [0.75], UpperTorso: [0.06] },
   call: { RightUpperArm: [0.75, 0.25], RightLowerArm: [2.35, -0.25], Head: [-0.08, -0.16] },
   cower: { LowerTorso: [-0.35], UpperTorso: [-0.6], Head: [-0.35], LeftUpperArm: [2.1, -0.1], RightUpperArm: [2.1, 0.1], LeftLowerArm: [1.7], RightLowerArm: [1.7] },

@@ -138,3 +138,9 @@ For a local test on the same origin, use pair().tabs() and pass its invitation t
 ### Crowd detail on mobile
 
 Create `new CrowdBudget({frame, maxNear: 5, range: 150})` from the web entry point. Pass a shared Sentinel FramePacer or an object with a level from 1 to 3. Call `begin(driving)` once per draw. Use `visible(distance, facing)` with metres and the cosine of the viewing angle for a broad check. For visible people, nearest first, call `detail(distance, alreadyRigged)` and draw the cheaper crowd model when false. Keep witness checks, traffic and collisions independent of drawing.
+
+### Parking and checkout animation
+
+Use `parkedVehicles` with a session seed and reserved spaces to keep parking stable during streaming. `checkoutCue(person, target, time, startTime, queueIndex)` gives a pose for kimpactModels and an optional head turn. Use a target in the same room and call `lookAtCounter(headBone, state, cue, dt)` after the base pose. Store state separately per character. These gestures do not create a witness or a police call.
+
+For graphics parity pass a fixed `maxNear` to CrowdBudget and omit `frame`. Passing a frame pacer opts into adaptive visible density.

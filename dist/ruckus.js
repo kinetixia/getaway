@@ -31,6 +31,8 @@ var Ruckus = (() => {
     WALL: () => WALL,
     acts: () => acts,
     angleTo: () => angleTo,
+    checkoutCue: () => checkoutCue,
+    checkoutPoses: () => checkoutPoses,
     gap: () => gap,
     huntMap: () => huntMap,
     isOpen: () => isOpen,
@@ -39,7 +41,9 @@ var Ruckus = (() => {
     kinds: () => kinds,
     knownLook: () => knownLook,
     links: () => links,
+    lookAtCounter: () => lookAtCounter,
     pair: () => pair,
+    parkedVehicles: () => parkedVehicles,
     plan: () => plan,
     quietPlaces: () => quietPlaces,
     readHours: () => readHours,
@@ -2895,6 +2899,97 @@ var Ruckus = (() => {
       return true;
     }
   };
+
+  // web/parking.js
+  function parkedVehicles({
+    slots,
+    models,
+    pick,
+    seed = 1,
+    doors = [],
+    reserved = [],
+    density = (x, z) => Math.hypot(x, z) < 270 ? 0.76 : 0.55,
+    bikeChance = 0.095,
+    clearance = 3.1
+  }) {
+    const bikes = models.flatMap((m, i) => m.bike ? [i] : []);
+    const result = [], occupied = /* @__PURE__ */ new Map();
+    function place([x, z, a, own], fixed = false) {
+      if (![x, z, a].every(Number.isFinite) || doors.some((p) => Math.hypot(p.x - x, p.z - z) < clearance)) return;
+      const ix = Math.floor(x / 5), iz = Math.floor(z / 5);
+      let state = (seed ^ Math.imul(Math.round(x * 10), 73856093) ^ Math.imul(Math.round(z * 10), 19349663)) >>> 0;
+      const random = () => {
+        state = Math.imul(state, 1664525) + 1013904223 >>> 0;
+        return state / 4294967296;
+      };
+      if (!fixed && random() >= density(x, z)) return;
+      const model = fixed ? bikes[own] : bikes.length && random() < bikeChance ? bikes[Math.floor(random() * bikes.length)] : pick(random());
+      if (!models[model]) return;
+      const radius = models[model].bike ? 0.52 : 1.04;
+      for (let i = ix - 1; i <= ix + 1; i++)
+        for (let j = iz - 1; j <= iz + 1; j++)
+          for (const p of occupied.get(i + "," + j) || []) if (Math.hypot(x - p.x, z - p.z) < radius + p.radius) return;
+      const key = ix + "," + iz;
+      if (!occupied.has(key)) occupied.set(key, []);
+      occupied.get(key).push({ x, z, radius });
+      result.push({ x, z, model, heading: a + (random() < 0.5 ? Math.PI : 0), paint: random() });
+    }
+    for (const s of reserved) place(s, true);
+    for (const s of slots) place(s);
+    return result;
+  }
+
+  // web/checkout.js
+  var checkoutPoses = {
+    scan: {
+      RightUpperArm: [1, -0.12],
+      RightLowerArm: [0.54],
+      LeftUpperArm: [0.73, 0.13],
+      LeftLowerArm: [0.8],
+      UpperTorso: [-0.14],
+      Head: [-0.28]
+    },
+    explain: {
+      RightUpperArm: [0.82, 0.29],
+      RightLowerArm: [1],
+      LeftUpperArm: [0.45, -0.48],
+      LeftLowerArm: [0.73],
+      UpperTorso: [0.05],
+      Head: [0.05, 0.08]
+    },
+    wait: { RightUpperArm: [0.14, 0.06], RightLowerArm: [1.32], LeftLowerArm: [0.19], Head: [-0.12] },
+    annoyed: { LeftUpperArm: [0.87, -0.28], LeftLowerArm: [2.28], Head: [-0.16, 0.08], UpperTorso: [-0.06] },
+    recoil: {
+      LeftUpperArm: [0.85, -0.28],
+      RightUpperArm: [0.85, 0.28],
+      LeftLowerArm: [1.35],
+      RightLowerArm: [1.35],
+      UpperTorso: [0.12]
+    },
+    surrender: { LeftUpperArm: [2.63, -0.32], RightUpperArm: [2.63, 0.32], LeftLowerArm: [0.39], RightLowerArm: [0.39] }
+  };
+  function checkoutCue(q, target, time, start = 0, index = 0) {
+    if (!target || q.health <= 0 || q.speed > 0.18 || !["stand", "idle", "freeze"].includes(q.does)) return;
+    const dx = target.x - q.x, dz = target.z - q.z;
+    const theta = Math.atan2(-dx, -dz) - q.a;
+    const yaw = Math.atan2(Math.sin(theta), Math.cos(theta));
+    const clerk = q.role === "clerk";
+    const alarm = q.does === "freeze";
+    const t = Math.max(0, time - start - index * 0.24);
+    const beat = t % 9;
+    const pose = alarm ? t < 0.45 ? "recoil" : clerk || index % 2 ? "surrender" : "recoil" : clerk ? beat < 3.2 ? "scan" : beat < 6 ? "explain" : "wait" : beat > 5.2 && beat < 7.1 ? "annoyed" : "wait";
+    return {
+      pose,
+      yaw: Math.max(-0.85, Math.min(0.85, yaw)) * (pose === "scan" ? 0.22 : 1),
+      nod: pose === "explain" ? 0.075 * Math.sin(t * 8) : 0
+    };
+  }
+  function lookAtCounter(head, state, cue, dt) {
+    const k = 1 - Math.exp(-7 * dt);
+    state.yaw = (state.yaw || 0) * (1 - k) + (cue?.yaw || 0) * k;
+    head.rotateY(state.yaw);
+    head.rotateX(cue?.nod || 0);
+  }
 
   // web/host.js
   var does = (q) => q.role === "officer" ? "officer" : q.does;
