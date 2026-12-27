@@ -70,3 +70,19 @@ export class Crowd {
     dispose(): void;
     #private;
 }
+export class CrowdBudget {
+    constructor({ frame, maxNear, range }?: {
+        frame?: any;
+        maxNear?: number;
+        range?: number;
+    });
+    frame: any;
+    maxNear: number;
+    range: number;
+    begin(driving?: boolean): void;
+    limit: number;
+    far: number;
+    used: number;
+    visible(distance: any, facing: any): boolean;
+    detail(distance: any, retained?: boolean): boolean;
+}

@@ -134,3 +134,7 @@ Traffic follows closed polylines, offsets the two lanes, keeps spacing, stops at
 Shift validates ordered destinations against the walking grid and awards one payment on completion. The eight job templates share this mechanic. Save and load both systems alongside Town. The optional pair helper exchanges avatar poses over a direct WebRTC data channel without an external signalling service. It sends no money, inventory or mission state.
 
 For a local test on the same origin, use pair().tabs() and pass its invitation to the second tab's accept method. This uses BroadcastChannel. The two tabs need to share the same browser storage partition. The transport getter identifies the most recent sender as tabs or webrtc.
+
+### Crowd detail on mobile
+
+Create `new CrowdBudget({frame, maxNear: 5, range: 150})` from the web entry point. Pass a shared Sentinel FramePacer or an object with a level from 1 to 3. Call `begin(driving)` once per draw. Use `visible(distance, facing)` with metres and the cosine of the viewing angle for a broad check. For visible people, nearest first, call `detail(distance, alreadyRigged)` and draw the cheaper crowd model when false. Keep witness checks, traffic and collisions independent of drawing.

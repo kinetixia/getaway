@@ -3,6 +3,7 @@ export { acts } from "./acts.js";
 export { Traffic } from "./traffic.js";
 export { pair } from "./peer.js";
 export { solidTraffic } from "./lanes.js";
+export { CrowdBudget } from "./crowd.js";
 export { Grid, WALL, FOOT, ROAD } from "./grid.js";
 export { readPlaces, readHours, isOpen, kinds, kindOf } from "./places.js";
 export { plan, links, quietPlaces } from "./fit.js";
