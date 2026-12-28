@@ -1,4 +1,4 @@
-export function kimpactModels(THREE: any, { look, PersonView, stride, place, cars, deriveSpec, newCar, detail, where }: {
+export function kimpactModels(THREE: any, { look, PersonView, stride, place, cars, deriveSpec, newCar, extraPoses, detail, where }: {
     look: any;
     PersonView: any;
     stride: any;
@@ -6,6 +6,7 @@ export function kimpactModels(THREE: any, { look, PersonView, stride, place, car
     cars: any;
     deriveSpec: any;
     newCar: any;
+    extraPoses?: {};
     detail?: number;
     where?: (p: any) => {
         position: any;

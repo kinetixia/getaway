@@ -1,4 +1,3 @@
-import { checkoutPoses } from './checkout.js'
 // People and cars from kimpact for TownView, with the poses the town needs: hands up, on the phone, cowering.
 //   import { Look, PersonView } from './kimpact/three.js'
 //   import * as kimpact from './kimpact/index.js'
@@ -6,8 +5,7 @@ import { checkoutPoses } from './checkout.js'
 //   new TownView(THREE, scene, town, models)
 const mul = (a, b) => ({ w: a.w * b.w - a.x * b.x - a.y * b.y - a.z * b.z, x: a.w * b.x + a.x * b.w + a.y * b.z - a.z * b.y, y: a.w * b.y - a.x * b.z + a.y * b.w + a.z * b.x, z: a.w * b.z + a.x * b.y - a.y * b.x + a.z * b.w }), about = (x, z = 0) => mul({ x: 0, y: 0, z: Math.sin(z / 2), w: Math.cos(z / 2) }, { x: Math.sin(x / 2), y: 0, z: 0, w: Math.cos(x / 2) })
 // Angles: arms forward and up are positive, bending forward is negative.
-const poses = {
-  ...checkoutPoses,
+const basePoses = {
   freeze: { LeftUpperArm: [2.5, -0.35], RightUpperArm: [2.5, 0.35], LeftLowerArm: [0.75], RightLowerArm: [0.75], UpperTorso: [0.06] },
   call: { RightUpperArm: [0.75, 0.25], RightLowerArm: [2.35, -0.25], Head: [-0.08, -0.16] },
   cower: { LowerTorso: [-0.35], UpperTorso: [-0.6], Head: [-0.35], LeftUpperArm: [2.1, -0.1], RightUpperArm: [2.1, 0.1], LeftLowerArm: [1.7], RightLowerArm: [1.7] },
@@ -15,7 +13,8 @@ const poses = {
 }
 const TOP = '#010203', LOW = '#030201', SKIN = '#040102', slerp = (a, b, t) => { const s = a.x * b.x + a.y * b.y + a.z * b.z + a.w * b.w < 0 ? -1 : 1, q = { x: a.x + (b.x * s - a.x) * t, y: a.y + (b.y * s - a.y) * t, z: a.z + (b.z * s - a.z) * t, w: a.w + (b.w * s - a.w) * t }, l = Math.hypot(q.x, q.y, q.z, q.w); return { x: q.x / l, y: q.y / l, z: q.z / l, w: q.w / l } }
 
-export function kimpactModels(THREE, { look, PersonView, stride, place, cars, deriveSpec, newCar, detail = 0.5, where = p => ({ position: p.body.translation(), rotation: p.body.rotation() }) }) {
+export function kimpactModels(THREE, { look, PersonView, stride, place, cars, deriveSpec, newCar, extraPoses = {}, detail = 0.5, where = p => ({ position: p.body.translation(), rotation: p.body.rotation() }) }) {
+  const poses = { ...basePoses, ...extraPoses }
   const T = THREE, hats = new Map(), bodies = [{ long: false, seed: 1, build: 1 }, { long: true, seed: 2, build: 0.93 }, { long: false, seed: 5, build: 1.12 }, { long: true, seed: 9, build: 1 }], hair = ['#2b1d14', '#5b3b22', '#77716a', '#15110f']
   const cap = color => { if (!hats.has(color)) hats.set(color, new T.MeshStandardMaterial({ color, roughness: 0.85 })); return hats.get(color) }, dome = new T.SphereGeometry(0.108, 20, 10, 0, 6.3, 0, 1.5), peak = new T.CylinderGeometry(0.1, 0.1, 0.012, 20, 1, false, Math.PI / 2, Math.PI).translate(0, 0, 0)
   const black = new T.MeshStandardMaterial({ color: '#101114', roughness: 0.4 }), handy = new T.BoxGeometry(0.035, 0.13, 0.075)

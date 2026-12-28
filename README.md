@@ -135,12 +135,25 @@ Shift validates ordered destinations against the walking grid and awards one pay
 
 For a local test on the same origin, use pair().tabs() and pass its invitation to the second tab's accept method. This uses BroadcastChannel. The two tabs need to share the same browser storage partition. The transport getter identifies the most recent sender as tabs or webrtc.
 
-### Crowd detail on mobile
+### Shop theft and parking
 
-Create `new CrowdBudget({frame, maxNear: 5, range: 150})` from the web entry point. Pass a shared Sentinel FramePacer or an object with a level from 1 to 3. Call `begin(driving)` once per draw. Use `visible(distance, facing)` with metres and the cosine of the viewing angle for a broad check. For visible people, nearest first, call `detail(distance, alreadyRigged)` and draw the cheaper crowd model when false. Keep witness checks, traffic and collisions independent of drawing.
+Use `parkedVehicles` with a session seed and reserved spaces to keep parking stable during streaming. To place merchandise inside a supermarket, shop or convenience store, register each actual shelf with `shelfFront(project, width, depth, kind)`. The host's project(u, v) returns [x, z] in metres. Positive v points into the aisle. Pass a stable array of those shelves in the current room.
 
-### Parking and checkout animation
+```js
+const theft = shoplifting(town, player, {
+  location: () => room && { place: room.place, shelves: room.shelves },
+  canAct: () => !paused && !inVehicle
+})
+// Bind start() to a deliberate action, offer() only checks availability.
+if (theft.offer()) showTakeAction(() => theft.start())
+// Call after town.step(dt). Bind cancel() to the cancel action.
+theft.update()
+```
 
-Use `parkedVehicles` with a session seed and reserved spaces to keep parking stable during streaming. `checkoutCue(person, target, time, startTime, queueIndex)` gives a pose for kimpactModels and an optional head turn. Use a target in the same room and call `lookAtCounter(headBone, state, cue, dt)` after the base pose. Store state separately per character. These gestures do not create a witness or a police call.
+Walking away, leaving the store or drawing a weapon interrupts the attempt. A completed theft adds goods to the normal loot inventory for resale. A clerk must see it to trigger a button alarm. Set town.observes(actor,x,z) to apply the host's field of view, room and obstacle checks. The grid still blocks sight. A separate robbery alarm remains possible under the regular robbery rules.
 
-For graphics parity pass a fixed `maxNear` to CrowdBudget and omit `frame`. Passing a frame pacer opts into adaptive visible density.
+### BetterNPC integration
+
+Character behaviour, queue gestures and per-character rendering budgets have moved to BetterNPC 0.2.0. Import CrowdBudget, TownResidents, checkoutCue, checkoutPoses and lookAtCounter from its web entry instead of Ruckus. The optional extraPoses argument of kimpactModels accepts the pose table. Existing Town crime, evidence, traffic and police APIs remain usable without BetterNPC. Attach one TownResidents adapter to existing actors. Do not separately submit a witness report in response to a noticed event.
+
+Supply host settings to shoplifting as needed. For example, `catalog: { tools: ['Tools', 27] }` maps a shelf kind to a localized label and value. Provide a food entry for fallback or omit it to reject unknown items. The accepts(place) predicate selects venues. The accessible(shelf, player) predicate can check obstacles. Reach and maximum drift are measured in metres and duration and restock in simulation seconds. Keep stable shelf IDs within a venue when streaming creates new object snapshots.

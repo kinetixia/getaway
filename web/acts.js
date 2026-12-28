@@ -19,7 +19,7 @@ export const acts = {
       run.brave = t.rnd() < k.nerve * 0.35 + again * 0.12 // some staff press the button at once, some only when it is over
       run.guard = k.guard || again >= 2
       run.paid = 0
-      t.tell('clerk', { place: p.id, does: 'handsup' })
+      t.tell('clerk', { place: p.id, who: me.id, does: 'handsup' })
     },
     tick(t, me, p, run) {
       if (!run.button && ((run.brave && run.at > 1.5) || (run.guard && run.at > 2.5))) { run.button = true; t.alarm(p, me, 'button') }
@@ -32,7 +32,7 @@ export const acts = {
     crime: 'safe breaking', weight: 4, lead: 12, sight: 32, noise: 18, makes: ['money', 'loot', 'description', 'search'], reach: 3.2, armed: true, room: 90, worth: p => prof(p).safe,
     fits: p => (prof(p).safe ? { safe: prof(p).safe } : null), takes: p => 14 + prof(p).nerve * 14,
     needs: (t, me, p) => (me.car ? 'oncar' : t.memory[p.id]?.vaultAt > t.time - t.set.shopRest * 180 ? 'emptied' : t.memory[p.id]?.scaredTill > t.time ? 'scared' : !t.openNow(p) ? 'closed' : true),
-    begin(t, me, p, run) { t.tell('clerk', { place: p.id, does: 'handsup' }) },
+    begin(t, me, p, run) { t.tell('clerk', { place: p.id, who: me.id, does: 'handsup' }) },
     tick(t, me, p, run) { if (!run.button && run.at > 3) { run.button = true; t.alarm(p, me, 'button') } },
     done(t, me, p, run) { t.recall(p.id).vaultAt = t.time; const v = prof(p).safe * run.pay * (0.8 + 0.4 * run.luck); t.earn(me, round5(v * 0.5), 'vault'); t.loot(me, 'valuables', round5(v), p); t.robbed(p, me, run) }, broke(t, me, p, run) { t.robbed(p, me, run) }
   },

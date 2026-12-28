@@ -20,7 +20,6 @@ var Ruckus = (() => {
   // web/bundle.js
   var bundle_exports = {};
   __export(bundle_exports, {
-    CrowdBudget: () => CrowdBudget,
     FOOT: () => FOOT,
     Grid: () => Grid,
     Host: () => Host,
@@ -30,9 +29,8 @@ var Ruckus = (() => {
     Traffic: () => Traffic,
     WALL: () => WALL,
     acts: () => acts,
+    addPerson: () => addPerson,
     angleTo: () => angleTo,
-    checkoutCue: () => checkoutCue,
-    checkoutPoses: () => checkoutPoses,
     gap: () => gap,
     huntMap: () => huntMap,
     isOpen: () => isOpen,
@@ -41,7 +39,6 @@ var Ruckus = (() => {
     kinds: () => kinds,
     knownLook: () => knownLook,
     links: () => links,
-    lookAtCounter: () => lookAtCounter,
     pair: () => pair,
     parkedVehicles: () => parkedVehicles,
     plan: () => plan,
@@ -49,6 +46,8 @@ var Ruckus = (() => {
     readHours: () => readHours,
     readPlaces: () => readPlaces,
     say: () => say,
+    shelfFront: () => shelfFront,
+    shoplifting: () => shoplifting,
     solidTraffic: () => solidTraffic,
     turnTo: () => turnTo,
     words: () => words2
@@ -771,7 +770,7 @@ var Ruckus = (() => {
         run.brave = t.rnd() < k.nerve * 0.35 + again * 0.12;
         run.guard = k.guard || again >= 2;
         run.paid = 0;
-        t.tell("clerk", { place: p.id, does: "handsup" });
+        t.tell("clerk", { place: p.id, who: me.id, does: "handsup" });
       },
       tick(t, me, p, run) {
         if (!run.button && (run.brave && run.at > 1.5 || run.guard && run.at > 2.5)) {
@@ -806,7 +805,7 @@ var Ruckus = (() => {
       takes: (p) => 14 + prof(p).nerve * 14,
       needs: (t, me, p) => me.car ? "oncar" : t.memory[p.id]?.vaultAt > t.time - t.set.shopRest * 180 ? "emptied" : t.memory[p.id]?.scaredTill > t.time ? "scared" : !t.openNow(p) ? "closed" : true,
       begin(t, me, p, run) {
-        t.tell("clerk", { place: p.id, does: "handsup" });
+        t.tell("clerk", { place: p.id, who: me.id, does: "handsup" });
       },
       tick(t, me, p, run) {
         if (!run.button && run.at > 3) {
@@ -1605,7 +1604,8 @@ var Ruckus = (() => {
   }
   function notice(t, me, { kind, level, sight, noise = 0, x, z, quiet, all }) {
     for (const q of t.people) {
-      if (q.role === "officer" && Math.hypot(q.x - x, q.z - z) < sight * 1.2 && t.grid.sight(q.x, q.z, x, z) && !smoke(t, q, me)) {
+      const visible = t.observes?.(q, x, z) ?? (kind !== "shoplifting" || !t.behind(me, q));
+      if (visible && q.role === "officer" && Math.hypot(q.x - x, q.z - z) < sight * 1.2 && t.grid.sight(q.x, q.z, x, z) && !smoke(t, q, me)) {
         caught(t, me, kind, level);
         continue;
       }
@@ -1617,7 +1617,7 @@ var Ruckus = (() => {
         q.eye = me.id;
         q.way = null;
       }
-      if (d > sight || q.saw?.who === me.id && q.saw.kind === kind) continue;
+      if (!visible || d > sight || q.saw?.who === me.id && q.saw.kind === kind) continue;
       const front = !t.behind(me, q) || q.does === "look";
       if (!t.grid.sight(q.x, q.z, x, z) || smoke(t, q, me)) continue;
       q.sees = (q.seesAt > t.time - 1 ? q.sees : 0) + (all ? 1 : 0.1 * (front ? 1.6 : 0.12) * (1.25 - d / sight) / (quiet ? 2.4 : 0.5));
@@ -2875,31 +2875,6 @@ var Ruckus = (() => {
     };
   }
 
-  // web/crowd.js
-  var CrowdBudget = class {
-    constructor({ frame = null, maxNear = 5, range = 150 } = {}) {
-      this.frame = frame;
-      this.maxNear = Math.max(0, Math.floor(maxNear));
-      this.range = Math.max(0, range);
-      this.begin();
-    }
-    begin(driving = false) {
-      const level = this.frame?.level ?? 1;
-      this.limit = Math.max(0, this.maxNear - (level - 1) - Number(driving));
-      this.far = this.range * (1 - 0.15 * (level - 1));
-      this.used = 0;
-    }
-    visible(distance, facing) {
-      return distance <= 12 || distance <= this.far && facing > 0.06;
-    }
-    // Call nearest first. Keep an existing rig a little longer at the boundary.
-    detail(distance, retained = false) {
-      if (this.used >= this.limit || distance > (retained ? 36 : 30)) return false;
-      this.used++;
-      return true;
-    }
-  };
-
   // web/parking.js
   function parkedVehicles({
     slots,
@@ -2939,56 +2914,108 @@ var Ruckus = (() => {
     return result;
   }
 
-  // web/checkout.js
-  var checkoutPoses = {
-    scan: {
-      RightUpperArm: [1, -0.12],
-      RightLowerArm: [0.54],
-      LeftUpperArm: [0.73, 0.13],
-      LeftLowerArm: [0.8],
-      UpperTorso: [-0.14],
-      Head: [-0.28]
-    },
-    explain: {
-      RightUpperArm: [0.82, 0.29],
-      RightLowerArm: [1],
-      LeftUpperArm: [0.45, -0.48],
-      LeftLowerArm: [0.73],
-      UpperTorso: [0.05],
-      Head: [0.05, 0.08]
-    },
-    wait: { RightUpperArm: [0.14, 0.06], RightLowerArm: [1.32], LeftLowerArm: [0.19], Head: [-0.12] },
-    annoyed: { LeftUpperArm: [0.87, -0.28], LeftLowerArm: [2.28], Head: [-0.16, 0.08], UpperTorso: [-0.06] },
-    recoil: {
-      LeftUpperArm: [0.85, -0.28],
-      RightUpperArm: [0.85, 0.28],
-      LeftLowerArm: [1.35],
-      RightLowerArm: [1.35],
-      UpperTorso: [0.12]
-    },
-    surrender: { LeftUpperArm: [2.63, -0.32], RightUpperArm: [2.63, 0.32], LeftLowerArm: [0.39], RightLowerArm: [0.39] }
+  // web/shoplift.js
+  var goods = {
+    drink: ["Drinks", 60],
+    bread: ["Bread", 35],
+    milk: ["Dairy", 45],
+    care: ["Cosmetics", 130],
+    food: ["Groceries", 85]
   };
-  function checkoutCue(q, target, time, start = 0, index = 0) {
-    if (!target || q.health <= 0 || q.speed > 0.18 || !["stand", "idle", "freeze"].includes(q.does)) return;
-    const dx = target.x - q.x, dz = target.z - q.z;
-    const theta = Math.atan2(-dx, -dz) - q.a;
-    const yaw = Math.atan2(Math.sin(theta), Math.cos(theta));
-    const clerk = q.role === "clerk";
-    const alarm = q.does === "freeze";
-    const t = Math.max(0, time - start - index * 0.24);
-    const beat = t % 9;
-    const pose = alarm ? t < 0.45 ? "recoil" : clerk || index % 2 ? "surrender" : "recoil" : clerk ? beat < 3.2 ? "scan" : beat < 6 ? "explain" : "wait" : beat > 5.2 && beat < 7.1 ? "annoyed" : "wait";
-    return {
-      pose,
-      yaw: Math.max(-0.85, Math.min(0.85, yaw)) * (pose === "scan" ? 0.22 : 1),
-      nod: pose === "explain" ? 0.075 * Math.sin(t * 8) : 0
-    };
+  function shelfFront(project, width, depth, kind) {
+    const edge = depth / 2, a = project(-width / 2, edge), b = project(width / 2, edge);
+    const front = project(0, edge + 1), mid = project(0, edge);
+    return { a, b, nx: front[0] - mid[0], nz: front[1] - mid[1], kind };
   }
-  function lookAtCounter(head, state, cue, dt) {
-    const k = 1 - Math.exp(-7 * dt);
-    state.yaw = (state.yaw || 0) * (1 - k) + (cue?.yaw || 0) * k;
-    head.rotateY(state.yaw);
-    head.rotateX(cue?.nod || 0);
+  function nearest(player, shelves, reach, accessible) {
+    let best, limit = reach;
+    for (const shelf of shelves) {
+      const { a, b, nx, nz } = shelf;
+      const x = player.x - a[0], z = player.z - a[1];
+      if (x * nx + z * nz < 0) continue;
+      const dx = b[0] - a[0], dz = b[1] - a[1];
+      const u = Math.max(0, Math.min(1, (x * dx + z * dz) / (dx * dx + dz * dz || 1)));
+      const distance = Math.hypot(x - u * dx, z - u * dz);
+      if (distance < limit && accessible(shelf, player)) {
+        best = shelf;
+        limit = distance;
+      }
+    }
+    return best;
+  }
+  function shoplifting(town, player, {
+    location = () => null,
+    canAct = () => true,
+    duration = 1.6,
+    restock = 90,
+    reach = 1.18,
+    drift = 0.65,
+    catalog = goods,
+    accepts = (place) => kinds[place.kind]?.group === "shop" && kinds[place.kind].goods > 0 && !kinds[place.kind].heals && !kinds[place.kind].buys,
+    accessible = () => true
+  } = {}) {
+    if (![duration, restock, reach, drift].every(Number.isFinite) || duration <= 0 || restock < 0 || reach <= 0 || drift < 0)
+      throw RangeError("Invalid shop interaction settings");
+    let active;
+    function offer() {
+      if (player.car || player.armed || player.health <= 0 || !canAct() || town.doing(player)) return;
+      const room = location();
+      if (!room?.place || !accepts(room.place)) return;
+      const place = room.place;
+      if (!town.openNow(place) || town.memory[place.id]?.restockAt > town.time) return;
+      const shelf = nearest(player, room.shelves || [], reach, accessible);
+      if (!shelf) return;
+      const item = Object.hasOwn(catalog, shelf.kind) ? catalog[shelf.kind] : catalog.food;
+      if (!Array.isArray(item)) return;
+      const [what, value] = item;
+      if (typeof what !== "string" || !what || !Number.isFinite(value) || value <= 0) return;
+      return { place, shelf, what, value };
+    }
+    function finish(status) {
+      const job = active;
+      active = null;
+      if (!job) return;
+      const { place, what, value } = job;
+      if (status === "taken") {
+        town.recall(place.id).restockAt = town.time + restock;
+        town.loot(player, what, value, place);
+        town.crime(player, { kind: "shoplifting", level: 1, noise: 0, sight: 18 });
+        const clerk = town.people.find(
+          (q) => q.role === "clerk" && q.place === place.id && q.health > 0 && !q.down && q.does !== "down" && Math.hypot(q.x - player.x, q.z - player.z) <= 14 && town.grid.sight(q.x, q.z, player.x, player.z) && (town.observes?.(q, player.x, player.z) ?? !town.behind(player, q))
+        );
+        if (clerk) {
+          town.tell("noticed", { person: clerk.id, who: player.id, kind: "shoplifting" });
+          town.alarm(place, player, "button");
+        }
+      }
+      town.tell("shoplifting", { who: player.id, place: place.id, what, status });
+    }
+    return {
+      offer,
+      start() {
+        if (active) return false;
+        const item = offer();
+        if (!item) return false;
+        active = { ...item, x: player.x, z: player.z, start: town.time };
+        return true;
+      },
+      get active() {
+        return !!active;
+      },
+      get progress() {
+        return active ? Math.min(1, (town.time - active.start) / duration) : 0;
+      },
+      update() {
+        if (!active) return;
+        const item = offer();
+        if (!item || active.shelf !== item.shelf && (active.shelf.id == null || active.shelf.id !== item.shelf.id) || active.what !== item.what || active.value !== item.value || active.place.id !== item.place.id || Math.hypot(player.x - active.x, player.z - active.z) > drift)
+          finish("cancelled");
+        else if (this.progress >= 1) finish("taken");
+      },
+      cancel() {
+        finish("cancelled");
+      }
+    };
   }
 
   // web/host.js

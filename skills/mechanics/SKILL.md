@@ -7,6 +7,12 @@ description: "Open-world city mechanics chosen by what each place is: robbery, b
 
 Command: `node "${CLAUDE_PLUGIN_ROOT}/src/cli.mjs"`. Run it in the user's project folder. It writes only to `.ruckus/`. Do not write a police or witness system by hand. Install this one, connect it, and add what is missing.
 
+## Plugin boundaries
+
+Use Ruckus for place recognition, crime opportunities, robbery, car theft, shelf theft, loot, alarms, evidence, wanted levels and police response. At a physical store shelf use shelfFront and shoplifting from web/index.js. Tie theft.update to the town clock and check interrupt, cooldown and resale. Check the same-room, facing and obstacle tests through town.observes before accepting a sighting. Keep security systems separate from eyewitnesses.
+
+When BetterNPC is present, use its residents skill for the cast, speech, head movement, behaviour, checkout poses and CrowdBudget. Reuse existing actors via TownResidents. The noticed event already corresponds to an observation. Never call town.witness for that same actor again. Leave the existing interface working for games using Ruckus alone.
+
 ## 1. Give it the town
 
 It needs the ground (walls, footways, roads) and a list of places.
@@ -122,3 +128,5 @@ Add an entry to `acts` in the installed `ruckus/acts.js`, before the town is mad
 - Ideas of the genre are free, names, characters, texts, maps and sounds of GTA or other games are not.
 - Places with `source: "guess"` are invented shop fronts. Do not call them real.
 - Before you say that it works: run the game, commit a crime, watch a witness call and the police come, get away once and get caught once. Say what you did not try.
+
+Keep merchants, item labels, values, controls and balance in the host. Connect accepts to venue policy, accessible to collision tests, and location to the current room. Use stable shelf IDs across streamed replacements. Verify that a rotated shelf behind a wall cannot be reached and that an unseen action does not produce an eyewitness.

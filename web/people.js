@@ -51,11 +51,12 @@ export function react(t, q, me) {
 /** Lets everyone near a crime notice it. Seeing takes a moment, longer from far away or from behind. */
 export function notice(t, me, { kind, level, sight, noise = 0, x, z, quiet, all }) {
   for (const q of t.people) {
-    if (q.role === 'officer' && Math.hypot(q.x - x, q.z - z) < sight * 1.2 && t.grid.sight(q.x, q.z, x, z) && !smoke(t, q, me)) { caught(t, me, kind, level); continue }
+    const visible = t.observes?.(q, x, z) ?? (kind !== 'shoplifting' || !t.behind(me, q))
+    if (visible && q.role === 'officer' && Math.hypot(q.x - x, q.z - z) < sight * 1.2 && t.grid.sight(q.x, q.z, x, z) && !smoke(t, q, me)) { caught(t, me, kind, level); continue }
     if (q.role !== 'civil' || (q.quiet ?? 0) > t.time) continue
     const d = Math.hypot(q.x - x, q.z - z)
     if (d < noise && ['walk', 'stand'].includes(q.does)) { q.does = level >= 4 ? 'flee' : 'look'; q.until = t.time + (level >= 4 ? 7 : 2.5); q.eye = me.id; q.way = null }
-    if (d > sight || (q.saw?.who === me.id && q.saw.kind === kind)) continue
+    if (!visible || d > sight || (q.saw?.who === me.id && q.saw.kind === kind)) continue
     const front = !t.behind(me, q) || q.does === 'look'
     if (!t.grid.sight(q.x, q.z, x, z) || smoke(t, q, me)) continue
     q.sees = (q.seesAt > t.time - 1 ? q.sees : 0) + (all ? 1 : (0.1 * (front ? 1.6 : 0.12) * (1.25 - d / sight)) / (quiet ? 2.4 : 0.5)); q.seesAt = t.time
