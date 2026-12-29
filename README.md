@@ -1,16 +1,19 @@
 <p align="center">
   <picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/banner-still.webp">
-    <img src="docs/images/banner.webp" width="100%" alt="A closed shop shutter at night. Somebody sprays the word ruckus on it, the paint runs, and then blue and red police lights flash over the wet pavement">
+    <img src="docs/images/banner.webp" width="100%" alt="A closed shop shutter at night. Somebody sprays the word getaway on it, the paint runs, and then blue and red police lights flash over the wet pavement">
   </picture>
 </p>
 
 <h1 align="center">City mechanics that know where they are</h1>
 
-A shop can be robbed, a car park has cars to steal, an alley hides you, a petrol station burns. ruckus reads the map, decides what fits where, and makes sure the parts work together. For browser games, Godot, Unity and anything else that runs JavaScript or .NET.
+A shop can be robbed, a car park has cars to steal, an alley hides you, a petrol station burns. getaway reads the map, decides what fits where, and makes sure the parts work together. For browser games, Godot, Unity and anything else that runs JavaScript or .NET.
+
+> getaway used to be called ruckus. The plugin still installs as `ruckus`, and the files it puts in your game keep that name too.
 
 <p align="center">
   <a href="#install"><strong>Install</strong></a> &nbsp;&nbsp;
+  <a href="#new">New</a> &nbsp;&nbsp;
   <a href="#what-fits-where">What fits where</a> &nbsp;&nbsp;
   <a href="#what-was-tested">Tested</a> &nbsp;&nbsp;
   <a href="PRIVACY.md">Privacy</a> &nbsp;&nbsp;
@@ -24,11 +27,20 @@ Taken in a test town. The town comes from cobblecat, cars and people from kimpac
 ## Install
 
 ```
-/plugin marketplace add kinetixia/ruckus
+/plugin marketplace add kinetixia/getaway
 /plugin install ruckus@ruckus
 ```
 
 Then ask Claude Code, for example "make the shops in my game robbable", "add police that search for the player" or "what could happen on this map". Node 20 or newer is needed.
+
+## New
+
+| What | In short |
+| --- | --- |
+| Traffic | Two lanes, signals, distance between cars and a stop for people on foot |
+| Work | Delivery-style jobs with several stops and one payment at the end |
+| Shoplifting | Goods are taken from real shelves, and a clerk has to see it |
+| Two players | Two tabs or two computers see each other, with no server in between |
 
 ## The police know what somebody saw
 
@@ -121,13 +133,31 @@ The ideas come from the genre. There are no names, characters, maps or sounds fr
 
 [Po polsku](docs/START-PL.md) · [Changes](CHANGELOG.md) · [Privacy](PRIVACY.md) · [Security](SECURITY.md) · [Sources and licences](NOTICE.md) · [MIT](LICENSE)
 
-## Local checks
+## More from Kinetixia
+
+| Project | What it does |
+| --- | --- |
+| [cobblecat](https://github.com/kinetixia/cobblecat) | Real streets for your game |
+| [kimpact](https://github.com/kinetixia/kimpact) | Physics of cars, people and things |
+| [fpsfit](https://github.com/kinetixia/fpsfit) | Makes games run faster |
+| [npcbit](https://github.com/kinetixia/npcbit) | Residents who talk and remember |
+| [bugrook](https://github.com/kinetixia/bugrook) | Finds bugs and security holes |
+| [playermind](https://github.com/kinetixia/playermind) | Where Roblox players get stuck |
+| [looplynx](https://github.com/kinetixia/looplynx) | Why a Roblox game stutters |
+| [backtrack](https://github.com/kinetixia/backtrack) | Undoes one thing Claude did |
+| [stunttux](https://github.com/kinetixia/stunttux) | Tries Linux changes on a copy first |
+| [tungral](https://github.com/kinetixia/tungral) | Hardening for Debian |
+
+<details>
+<summary><strong>Technical notes</strong></summary>
+
+### Local checks
 
 With Node.js 24, run `npm ci`, then `npm run lint`, `npm run types` and `npm test`. Run `npm run format` to apply Prettier to source and test files. The checks workflow is manual only.
 
 The declarations in `types/` mirror `web/`. Copy the matching declaration files alongside the JavaScript modules in a TypeScript game. Run `npm run types` after changing the web API.
 
-## Routes, work and peers
+### Routes, work and peers
 
 Traffic follows closed polylines, offsets the two lanes, keeps spacing, stops at timed signals and yields to pedestrians. Lights and stops use distances in metres from the start of each directed lane. solidTraffic keeps nearby cars solid through kinematic bodies. Dispose the binding when leaving the map.
 
@@ -152,8 +182,10 @@ theft.update()
 
 Walking away, leaving the store or drawing a weapon interrupts the attempt. A completed theft adds goods to the normal loot inventory for resale. A clerk must see it to trigger a button alarm. Set town.observes(actor,x,z) to apply the host's field of view, room and obstacle checks. The grid still blocks sight. A separate robbery alarm remains possible under the regular robbery rules.
 
-### BetterNPC integration
+### npcbit integration
 
-Character behaviour, queue gestures and per-character rendering budgets have moved to BetterNPC 0.2.0. Import CrowdBudget, TownResidents, checkoutCue, checkoutPoses and lookAtCounter from its web entry instead of Ruckus. The optional extraPoses argument of kimpactModels accepts the pose table. Existing Town crime, evidence, traffic and police APIs remain usable without BetterNPC. Attach one TownResidents adapter to existing actors. Do not separately submit a witness report in response to a noticed event.
+Character behaviour, queue gestures and per-character rendering budgets have moved to npcbit 0.2.0. Import CrowdBudget, TownResidents, checkoutCue, checkoutPoses and lookAtCounter from its web entry instead of getaway. The optional extraPoses argument of kimpactModels accepts the pose table. Existing Town crime, evidence, traffic and police APIs remain usable without npcbit. Attach one TownResidents adapter to existing actors. Do not separately submit a witness report in response to a noticed event.
 
 Supply host settings to shoplifting as needed. For example, `catalog: { tools: ['Tools', 27] }` maps a shelf kind to a localized label and value. Provide a food entry for fallback or omit it to reject unknown items. The accepts(place) predicate selects venues. The accessible(shelf, player) predicate can check obstacles. Reach and maximum drift are measured in metres and duration and restock in simulation seconds. Keep stable shelf IDs within a venue when streaming creates new object snapshots.
+
+</details>

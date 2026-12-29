@@ -1,20 +1,31 @@
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="images/banner-still.webp">
-  <img src="images/banner.webp" width="100%" alt="Zamknięta roleta sklepu w nocy. Ktoś maluje na niej sprayem napis ruckus, farba spływa, a potem mokry chodnik oświetlają niebieskie i czerwone światła policji">
+  <img src="images/banner.webp" width="100%" alt="Zamknięta roleta sklepu w nocy. Ktoś maluje na niej sprayem napis getaway, farba spływa, a potem mokry chodnik oświetlają niebieskie i czerwone światła policji">
 </picture>
 
-# ruckus po polsku
+# getaway po polsku
 
-Mechaniki miasta, które wiedzą, gdzie są. Sklep można napaść, na parkingu stoją auta do ukradzenia, uliczka chowa przed policją, stacja benzynowa płonie. ruckus czyta mapę, dobiera do miejsc to, co pasuje, i pilnuje, żeby wszystko się ze sobą łączyło.
+Mechaniki miasta, które wiedzą, gdzie są. Sklep można napaść, na parkingu stoją auta do ukradzenia, uliczka chowa przed policją, stacja benzynowa płonie. getaway czyta mapę, dobiera do miejsc to, co pasuje, i pilnuje, żeby wszystko się ze sobą łączyło.
+
+> getaway nazywał się wcześniej ruckus. Plugin nadal instaluje się jako `ruckus`, a pliki, które wkłada do gry, też mają tę nazwę.
 
 ## Instalacja
 
 ```
-/plugin marketplace add kinetixia/ruckus
+/plugin marketplace add kinetixia/getaway
 /plugin install ruckus@ruckus
 ```
 
 Potem napisz do Claude Code na przykład „zrób, żeby sklepy w mojej grze dało się napaść”, „dodaj policję, która szuka gracza” albo „co mogłoby się dziać na tej mapie”. Potrzebny jest Node 20 lub nowszy.
+
+## Nowości
+
+| Co | W skrócie |
+| --- | --- |
+| Ruch uliczny | Dwa pasy, światła, odstępy i ustępowanie pieszym |
+| Zlecenia | Trasy z kilkoma punktami i jedną wypłatą na końcu |
+| Kradzież w sklepie | Towar z prawdziwych półek, sprzedawca musi to zobaczyć |
+| Dwóch graczy | Dwie karty albo dwa komputery widzą się bez serwera pośrodku |
 
 ## Policja wie to, co ktoś zobaczył
 
@@ -71,3 +82,18 @@ Podpowiedzi, policyjna kartka i mapka są w zestawie. Claude podłączy to za Ci
 - Niesprawdzone: płynność na prawdziwych kartach graficznych i telefonach oraz miasta dużo większe niż pół kilometra.
 
 [English](../README.md)
+
+## Inne projekty Kinetixia
+
+| Projekt | Co robi |
+| --- | --- |
+| [cobblecat](https://github.com/kinetixia/cobblecat/blob/main/docs/START-PL.md) | Prawdziwe ulice w Twojej grze |
+| [kimpact](https://github.com/kinetixia/kimpact/blob/main/docs/START-PL.md) | Fizyka aut, ludzi i przedmiotów |
+| [fpsfit](https://github.com/kinetixia/fpsfit/blob/main/docs/START-PL.md) | Przyspiesza gry |
+| [npcbit](https://github.com/kinetixia/npcbit/blob/main/docs/START-PL.md) | Mieszkańcy, którzy mówią i pamiętają |
+| [bugrook](https://github.com/kinetixia/bugrook/blob/main/docs/START-PL.md) | Znajduje błędy i dziury |
+| [playermind](https://github.com/kinetixia/playermind/blob/main/docs/START-PL.md) | Gdzie utykają gracze Roblox |
+| [looplynx](https://github.com/kinetixia/looplynx/blob/main/docs/START-PL.md) | Czemu gra Roblox się zacina |
+| [backtrack](https://github.com/kinetixia/backtrack/blob/main/docs/START-PL.md) | Cofa jedną rzecz zrobioną przez Claude |
+| [stunttux](https://github.com/kinetixia/stunttux/blob/main/docs/START-PL.md) | Sprawdza zmiany w Linuksie na kopii |
+| [tungral](https://github.com/kinetixia/tungral) | Zabezpieczenie Debiana |
